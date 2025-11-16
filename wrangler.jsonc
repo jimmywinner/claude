@@ -6,17 +6,48 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "claude-project-proxy",
 	"main": "src/index.ts",
-	"compatibility_date": "2025-10-11",
+	"compatibility_date": "2025-10-21",
 	"compatibility_flags": [
-		"global_fetch_strictly_public"
+		"nodejs_compat"
 	],
-	"assets": {
-		// The path to the directory containing the `index.html` file to be served at `/`
-		"directory": "./public"
-	},
+	"workers_dev": true,
 	"observability": {
-		"enabled": true
-	}
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
+	// Environment variables - use secrets for sensitive data
+	"vars": {
+		"CLOUDFLARE_ACCOUNT_ID": "e105d76aa6c851abdbd13d34d901cc7c",
+		"ENVIRONMENT": "production",
+		"ENABLE_IP_WHITELIST": "true",
+		"ALLOWED_IPS": "104.155.178.59,34.30.49.235,104.10.167.7,2600:1702:5230:3000:b0f3:703a:b335:71a5,2600:1702:5230:3000:7d0c:8d4d:c203:70d6,2600:1702:5230:3000:915f:837e:d20:f620",
+		"ALLOWED_ORIGINS": "https://claude.ai,https://authorityandbrand.com,http://localhost:3000",
+		"DATABASE_TYPE": "d1",
+		"DATABASE_ENABLE": "true"
+	},
+	// Note: CLOUDFLARE_API_TOKEN should be set as a secret using:
+	// npx wrangler secret put CLOUDFLARE_API_TOKEN
+
+	// KV Namespace Bindings for rate limiting, caching, and OAuth
+	"kv_namespaces": [
+		{ "binding": "RATE_LIMITER", "id": "218feb2f99f94812974eff20bd70fc17", "preview_id": "218feb2f99f94812974eff20bd70fc17" },
+		{ "binding": "CACHE_STORE", "id": "9537e81fbdb3435a822aaee6a811ef9b", "preview_id": "9537e81fbdb3435a822aaee6a811ef9b" },
+		{ "binding": "CATALOG_STORE", "id": "9537e81fbdb3435a822aaee6a811ef9b", "preview_id": "9537e81fbdb3435a822aaee6a811ef9b" },
+		{ "binding": "OAUTH_KV", "id": "6f3f06472294424b992acf31160cd898", "preview_id": "6f3f06472294424b992acf31160cd898" }
+	],
+
+	// Database Bindings
+	// D1 Database Binding
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "legal_knowledge_base", "database_id": "f1539990-06a4-4b77-8391-3ea3da53bac7" }
+	]
+
+	// R2 Bucket Bindings (disabled - not needed for proxy)
+	// Note: Create R2 bucket first with: npx wrangler r2 bucket create legal-kb-storage
+	// Then update the bucket_name below
+	// "r2_buckets": [
+	// 	{ "binding": "R2_BUCKET", "bucket_name": "legal-kb-storage" }
+	// ],
 	/**
 	 * Smart Placement
 	 * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
